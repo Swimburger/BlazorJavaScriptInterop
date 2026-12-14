@@ -1,7 +1,8 @@
 name: Deploy to GitHub Pages
 
-# Run workflow on every push to the main branch
 on:
+  pull_request:
+    branches: [ main ]
   push:
     branches: [ main ]
 
@@ -11,13 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     # uses GitHub's checkout action to checkout code form the main branch
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7.0.1
     
-    # sets up .NET Core SDK 5.0.101
-    - name: Setup .NET Core SDK
-      uses: actions/setup-dotnet@v1
+    - name: Setup .NET SDK
+      uses: actions/setup-dotnet@v6.1.0
       with:
-        dotnet-version: 5.0.101
+        dotnet-version: 11.0.x
 
     # publishes Blazor project to the release-folder
     - name: Publish .NET Core Project
@@ -32,8 +32,9 @@ jobs:
       run: touch release/wwwroot/.nojekyll
       
     - name: Commit wwwroot to GitHub Pages
-      uses: JamesIves/github-pages-deploy-action@3.7.1
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      uses: JamesIves/github-pages-deploy-action@v4.9.0
       with:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        BRANCH: gh-pages
-        FOLDER: release/wwwroot
+        branch: gh-pages
+        folder: release/wwwroot
+        clean-exclude: CNAME
